@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795674298834,
+      "tag": "0000_migrate_media_and_storage",
+      "breakpoints": true
+    }
+  ]
+}

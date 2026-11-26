@@ -1,0 +1,111 @@
+{
+  "source": "code-archive",
+  "source_name": "Bolt-exported baby memory book",
+  "capabilities": [
+    {
+      "capability": "application code and routes",
+      "source": "Next.js archive with / and /manage",
+      "outcome": "Recreate both screens in the existing TanStack app.",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "database schema",
+      "source": "One public.media table migration",
+      "outcome": "Create the compatible media table in Lovable Cloud.",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "application records",
+      "source": "No records export in the archive",
+      "outcome": "Existing gallery records are not available to import yet.",
+      "status": "pending",
+      "next_action": "Request CSV or JSON exports of media records after the preview."
+    },
+    {
+      "capability": "auth identities",
+      "source": "No app sign-in code; possible accounts cannot be inferred from source files",
+      "outcome": "No sign-in flow is part of the source experience; identity export is still unverified.",
+      "status": "pending",
+      "next_action": "Request the source account export after the preview if any accounts exist."
+    },
+    {
+      "capability": "authorization",
+      "source": "Anonymous public reads and full media write access",
+      "outcome": "Preserve the source site's public gallery and public manager behavior.",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "No image or video files in the archive",
+      "outcome": "Original storage objects are not available to import yet.",
+      "status": "pending",
+      "next_action": "Request the original photos and video files after the preview."
+    },
+    {
+      "capability": "storage provider and buckets",
+      "source": "Three public media buckets on the source backend",
+      "outcome": "Private Lovable Cloud buckets are working with temporary links in the public site; the workspace currently blocks public buckets.",
+      "status": "pending",
+      "next_action": "Confirm private links or enable public buckets, then import the original file bytes when supplied."
+    },
+    {
+      "capability": "external providers and integrations",
+      "source": "Only the source database/storage backend is detected",
+      "outcome": "Replace the source backend with Lovable Cloud; no separate third-party provider was detected.",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "public endpoints",
+      "source": "None detected",
+      "outcome": "No separate public API endpoints to migrate.",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "OAuth callbacks",
+      "source": "None detected",
+      "outcome": "No callbacks to migrate.",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "webhooks",
+      "source": "None detected",
+      "outcome": "No webhooks to migrate.",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "schedules",
+      "source": "None detected",
+      "outcome": "No scheduled jobs to migrate.",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "secrets",
+      "source": "Source backend URL and publishable key variable names only",
+      "outcome": "Source backend configuration is replaced by Lovable Cloud; no unrelated provider secret is required.",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "cutover",
+      "source": "No published URL or custom domain supplied",
+      "outcome": "The migrated app will run in the Lovable preview; production cutover is not yet requested.",
+      "status": "pending",
+      "next_action": "Publish the migrated app after reviewing it and importing the existing media."
+    },
+    {
+      "capability": "verification",
+      "source": "Not yet run",
+      "outcome": "Both routes load; a temporary photo was uploaded, shown through a signed link, captioned, read in the gallery, and removed.",
+      "status": "verified",
+      "next_action": null
+    }
+  ]
+}

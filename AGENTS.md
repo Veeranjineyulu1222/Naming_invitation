@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Migration architecture
+- Use TanStack file routes for the public gallery and media manager, because the target app owns navigation and rendering.
+- Keep source bucket labels in media records and translate them at the storage boundary, because Cloud bucket IDs use hyphens.
