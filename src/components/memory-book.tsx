@@ -10,22 +10,32 @@ function SectionHeading({
   eyebrow,
   title,
   blurb,
+  tone = "light",
 }: {
   eyebrow: string;
   title: string;
   blurb?: string;
+  tone?: "light" | "dark";
 }) {
+  const inverse = tone === "dark";
+
   return (
-    <div className="mx-auto mb-12 max-w-2xl text-center">
-      <p className="mb-3 text-xs font-medium uppercase tracking-[0.28em] text-primary">{eyebrow}</p>
-      <h2 className="font-display text-4xl leading-tight text-foreground sm:text-5xl">{title}</h2>
+    <div data-reveal="true" className="mx-auto mb-12 max-w-2xl text-center">
+      <p className={`mb-3 text-xs font-medium uppercase tracking-[0.28em] ${inverse ? "text-primary-foreground/70" : "text-primary"}`}>
+        {eyebrow}
+      </p>
+      <h2 className={`font-display text-4xl leading-tight sm:text-5xl ${inverse ? "text-primary-foreground" : "text-foreground"}`}>
+        {title}
+      </h2>
       {blurb ? (
-        <p className="mt-4 text-base font-light leading-relaxed text-muted-foreground">{blurb}</p>
+        <p className={`mt-4 text-base font-light leading-relaxed ${inverse ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+          {blurb}
+        </p>
       ) : null}
-      <div className="mx-auto mt-6 flex items-center justify-center gap-2 text-primary/70">
-        <span className="h-px w-12 bg-primary/40" />
+      <div className={`mx-auto mt-6 flex items-center justify-center gap-2 ${inverse ? "text-primary-foreground/70" : "text-primary/70"}`}>
+        <span className={`h-px w-12 ${inverse ? "bg-primary-foreground/35" : "bg-primary/40"}`} />
         <Heart className="h-3.5 w-3.5 fill-current" />
-        <span className="h-px w-12 bg-primary/40" />
+        <span className={`h-px w-12 ${inverse ? "bg-primary-foreground/35" : "bg-primary/40"}`} />
       </div>
     </div>
   );
@@ -57,21 +67,22 @@ function PhotoCard({
       variant="ghost"
       onClick={onOpen}
       aria-label={item.caption ? `Open ${item.caption}` : "Open memory"}
-      className={`group relative block h-full w-full overflow-hidden rounded-md bg-muted p-0 text-left shadow-sm transition-shadow duration-500 hover:bg-muted hover:shadow-lg ${aspect}`}
+      data-reveal="true"
+      className={`memory-photo-card group relative block h-full w-full overflow-hidden rounded-md bg-muted p-0 text-left shadow-sm transition-shadow duration-500 hover:bg-muted hover:shadow-lg ${aspect}`}
     >
       {item.mediaUrl ? (
         <img
           src={item.mediaUrl}
           alt={item.caption ?? "A family memory"}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          className="memory-photo-image absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center font-display text-lg italic text-muted-foreground">
           Memory
         </span>
       )}
-      <span className="absolute inset-0 bg-foreground/45 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+      <span className="memory-photo-overlay absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       {item.caption ? (
         <span className="absolute inset-x-0 bottom-0 translate-y-2 p-4 font-display text-lg italic text-primary-foreground opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
           {item.caption}
@@ -199,54 +210,106 @@ export function MemoryBook() {
   const video = media.find((item) => item.bucket === "intro_video");
   const [lightbox, setLightbox] = useState<{ items: MediaWithUrl[]; index: number } | null>(null);
 
+  useEffect(() => {
+    document.documentElement.classList.add("motion-ready");
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const revealAll = () => targets.forEach((target) => target.classList.add("is-visible"));
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      revealAll();
+      return () => document.documentElement.classList.remove("motion-ready");
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+
+    targets.forEach((target) => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove("motion-ready");
+    };
+  }, []);
+
   return (
     <main className="min-h-screen">
-      <section className="flex min-h-[min(44rem,72svh)] items-center justify-center bg-accent/20 px-6 py-20 text-center">
-        <div className="mx-auto max-w-3xl">
-          <p className="animate-fade-up text-xs font-medium uppercase tracking-[0.3em] text-primary">
+      <section className="memory-hero relative flex min-h-[min(44rem,76svh)] items-end overflow-hidden px-6 pb-14 pt-28 text-left sm:pb-20">
+        <header className="absolute inset-x-0 top-0 z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 sm:py-7">
+          <Link to="/" aria-label="Our Little One home" className="flex min-w-0 items-center gap-2.5 text-primary-foreground">
+            <Heart className="h-4 w-4 shrink-0 fill-current" />
+            <span className="truncate font-display text-lg italic">Our little one</span>
+          </Link>
+          <nav aria-label="Memory book sections" className="hidden items-center gap-7 text-sm text-primary-foreground/80 md:flex">
+            <a className="transition-colors hover:text-primary-foreground" href="#film">The film</a>
+            <a className="transition-colors hover:text-primary-foreground" href="#baby">Baby</a>
+            <a className="transition-colors hover:text-primary-foreground" href="#parents">Mom &amp; Dad</a>
+          </nav>
+          <Button asChild size="sm" variant="ghost" className="shrink-0 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+            <Link to="/manage">Archive</Link>
+          </Button>
+        </header>
+        <div aria-hidden="true" className="memory-hero-frame" />
+        <div className="relative z-[2] mx-auto w-full max-w-7xl">
+          <div className="max-w-2xl">
+          <p className="animate-fade-up text-xs font-medium uppercase tracking-[0.3em] text-primary-foreground/80">
             A little story, just begun
           </p>
-          <h1 className="animate-fade-up mt-5 font-display text-6xl font-medium leading-[1.05] text-foreground sm:text-7xl md:text-8xl">
+          <h1 className="animate-cinema-title mt-5 font-display text-6xl font-medium leading-[1.05] text-primary-foreground sm:text-7xl md:text-8xl">
             Our little one
           </h1>
-          <p className="animate-fade-up mx-auto mt-7 max-w-xl text-lg font-light leading-relaxed text-muted-foreground">
+          <p className="animate-cinema-copy mt-7 max-w-xl text-lg font-light leading-relaxed text-primary-foreground/80">
             A keepsake of first smiles, tiny fingers, and the moments we never want to forget —
             collected here for the people we love.
           </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg">
+          <div className="animate-cinema-copy mt-9 flex flex-wrap items-center gap-3">
+            <Button asChild size="lg" className="transition-transform hover:-translate-y-0.5">
               <a href="#film">
-                <Play className="fill-current" /> Watch our film
+                <Play className="fill-current" /> Begin the story
               </a>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="outline" className="border-primary-foreground/40 bg-primary-foreground/5 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground">
               <a href="#baby">See the photos</a>
             </Button>
           </div>
+          </div>
         </div>
+        <p aria-hidden="true" className="absolute bottom-6 right-8 z-[2] hidden text-[0.65rem] uppercase tracking-[0.3em] text-primary-foreground/60 sm:block">
+          A family story · 01
+        </p>
       </section>
 
-      <section id="film" className="scroll-mt-8 py-20 sm:py-24">
+      <section id="film" className="memory-film-section scroll-mt-8 py-20 sm:py-24">
         <div className="mx-auto max-w-5xl px-6">
           <SectionHeading
             eyebrow="The Film"
             title="Where it all began"
             blurb="Press play and step inside the very first days of our story."
+            tone="dark"
           />
-          <div className="overflow-hidden rounded-md bg-foreground shadow-xl ring-1 ring-foreground/10">
+          <div className="film-reel-frame" data-reveal="true">
+          <div className="film-reel-screen overflow-hidden rounded-sm">
             {video?.mediaUrl ? (
               <video src={video.mediaUrl} controls playsInline preload="metadata" className="aspect-video w-full" />
             ) : (
-              <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-secondary/70 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary">
+              <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-background/5 text-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/20 text-primary-foreground">
                   <Play className="h-6 w-6" />
                 </span>
-                <p className="font-display text-2xl italic text-foreground/75">The intro film will appear here</p>
+                <p className="font-display text-2xl italic text-primary-foreground/75">The intro film will appear here</p>
               </div>
             )}
           </div>
+          </div>
           {video?.caption ? (
-            <p className="mt-5 text-center font-display text-xl italic text-muted-foreground">{video.caption}</p>
+            <p className="mt-5 text-center font-display text-xl italic text-primary-foreground/70">{video.caption}</p>
           ) : null}
         </div>
       </section>
@@ -261,9 +324,9 @@ export function MemoryBook() {
           {baby.length === 0 ? (
             <EmptyGallery message="The baby gallery is waiting for its first photo." />
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+            <div className="memory-photo-grid grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
               {baby.map((item, index) => (
-                <div key={item.id} className={index % 5 === 0 ? "col-span-2 md:row-span-2" : ""}>
+                <div key={item.id} data-reveal="true" className={index % 5 === 0 ? "col-span-2 md:row-span-2" : ""}>
                   <PhotoCard
                     item={item}
                     aspect={index % 5 === 0 ? "aspect-[2/3]" : "aspect-square"}
@@ -300,8 +363,8 @@ export function MemoryBook() {
         </div>
       </section>
 
-      <footer className="border-t border-border bg-card/60 py-14">
-        <div className="mx-auto max-w-2xl px-6 text-center">
+      <footer className="memory-book-footer border-t border-border py-14">
+        <div data-reveal="true" className="mx-auto max-w-2xl px-6 text-center">
           <Heart className="mx-auto h-5 w-5 fill-primary/60 text-primary/60" />
           <p className="mt-4 font-display text-3xl italic text-foreground">Thank you for being part of our story.</p>
           <p className="mt-3 text-sm font-light tracking-wide text-muted-foreground">Made with love, for family and friends.</p>

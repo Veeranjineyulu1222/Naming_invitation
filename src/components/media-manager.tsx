@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, Film, ImagePlus, Loader2, Trash2, UploadCloud } from "lucide-react";
 
@@ -143,7 +143,7 @@ function UploadSlot({
   const Icon = slot.icon;
 
   return (
-    <section className="border-b border-border py-9 first:pt-0">
+    <section data-reveal="true" className="manager-upload-section border-b border-border py-9 first:pt-0">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent/55 text-primary">
@@ -184,12 +184,12 @@ function UploadSlot({
       {items.length ? (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
-            <figure key={item.id} className="min-w-0 border-b border-border pb-4">
-              <div className="relative aspect-square overflow-hidden rounded-md bg-secondary/45">
+            <figure key={item.id} data-reveal="true" className="manager-media-entry min-w-0 border-b border-border pb-4">
+              <div className="manager-media-preview relative aspect-square overflow-hidden rounded-md bg-secondary/45">
                 {item.bucket === "intro_video" && item.mediaUrl ? (
                   <video src={item.mediaUrl} controls playsInline className="h-full w-full object-cover" />
                 ) : item.mediaUrl ? (
-                  <img src={item.mediaUrl} alt={item.caption ?? ""} className="h-full w-full object-cover" />
+                  <img src={item.mediaUrl} alt={item.caption ?? ""} className="manager-media-image h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center font-display italic text-muted-foreground">
                     File unavailable
@@ -235,29 +235,62 @@ export function MediaManager() {
   const { data: media } = useSuspenseQuery(mediaQueryOptions);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    document.documentElement.classList.add("motion-ready");
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const revealAll = () => targets.forEach((target) => target.classList.add("is-visible"));
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      revealAll();
+      return () => document.documentElement.classList.remove("motion-ready");
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+
+    targets.forEach((target) => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove("motion-ready");
+    };
+  }, []);
+
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-6 py-10 sm:py-14">
-      <header className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-8">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.28em] text-primary">Manage</p>
-          <h1 className="mt-2 font-display text-4xl text-foreground">Your memory book</h1>
+    <main className="min-h-screen">
+      <header className="manager-hero">
+        <div className="manager-hero-inner mx-auto flex min-h-64 max-w-7xl flex-wrap items-end justify-between gap-6 px-6 py-10 sm:py-14">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.28em] text-primary-foreground/70">Memory archive</p>
+            <h1 className="mt-2 font-display text-4xl text-primary-foreground sm:text-5xl">Your memory book</h1>
+          </div>
+          <Button asChild variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+            <Link to="/">
+              <ArrowLeft /> Back to the story
+            </Link>
+          </Button>
         </div>
-        <Button asChild variant="outline">
-          <Link to="/">
-            <ArrowLeft /> Back to site
-          </Link>
-        </Button>
       </header>
 
-      {SLOTS.map((slot) => (
-        <UploadSlot
-          key={slot.bucket}
-          slot={slot}
-          items={media.filter((item) => item.bucket === slot.bucket)}
-          busy={busy}
-          onBusyChange={setBusy}
-        />
-      ))}
+      <div className="mx-auto min-h-[60svh] max-w-6xl px-6 py-10 sm:py-14">
+        {SLOTS.map((slot) => (
+          <UploadSlot
+            key={slot.bucket}
+            slot={slot}
+            items={media.filter((item) => item.bucket === slot.bucket)}
+            busy={busy}
+            onBusyChange={setBusy}
+          />
+        ))}
+      </div>
     </main>
   );
 }
