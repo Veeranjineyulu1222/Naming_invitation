@@ -1,9 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MemoryBook } from "@/components/memory-book";
+import { babyNameQueryOptions } from "@/lib/baby-name";
 import { mediaQueryOptions } from "@/lib/media";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(mediaQueryOptions),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(mediaQueryOptions),
+      context.queryClient.ensureQueryData(babyNameQueryOptions),
+    ]),
   head: () => ({
     meta: [
       { title: "Our Little One | A Baby Memory Book" },

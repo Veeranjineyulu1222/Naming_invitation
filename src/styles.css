@@ -218,8 +218,110 @@
   inset: 0;
   content: "";
   background-image:
-    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 88%, transparent) 0%, color-mix(in oklab, var(--foreground) 68%, transparent) 38%, color-mix(in oklab, var(--foreground) 18%, transparent) 74%, transparent 100%),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--foreground) 88%, transparent) 0%,
+      color-mix(in oklab, var(--foreground) 68%, transparent) 38%,
+      color-mix(in oklab, var(--foreground) 18%, transparent) 74%,
+      transparent 100%
+    ),
     linear-gradient(0deg, color-mix(in oklab, var(--foreground) 58%, transparent), transparent 62%);
+}
+
+.welcome-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid oklch(0.82 0.07 82);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in oklab, var(--accent) 45%, transparent),
+      transparent 56%
+    ),
+    color-mix(in oklab, var(--background) 96%, transparent);
+  box-shadow:
+    0 1.5rem 5rem color-mix(in oklab, var(--foreground) 22%, transparent),
+    inset 0 0 0 0.45rem color-mix(in oklab, var(--background) 70%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.welcome-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0.8rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 23%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.welcome-decorations {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.welcome-float {
+  position: absolute;
+  color: color-mix(in oklab, var(--primary-foreground) 76%, var(--accent));
+  filter: drop-shadow(
+    0 0.2rem 0.8rem color-mix(in oklab, var(--primary-foreground) 28%, transparent)
+  );
+  animation: welcome-float 6s ease-in-out infinite alternate;
+}
+
+.welcome-heart-one {
+  top: 24%;
+  left: 8%;
+  width: 1.5rem;
+  fill: currentColor;
+}
+
+.welcome-heart-two {
+  right: 9%;
+  bottom: 26%;
+  width: 1.1rem;
+  fill: currentColor;
+  animation-delay: -2.5s;
+}
+
+.welcome-sparkle-one {
+  top: 33%;
+  right: 12%;
+  width: 1.4rem;
+  animation-delay: -1s;
+}
+
+.welcome-sparkle-two {
+  bottom: 24%;
+  left: 13%;
+  width: 1rem;
+  animation-delay: -3.2s;
+}
+
+.welcome-scroll-indicator {
+  animation: welcome-nudge 2s ease-in-out infinite;
+}
+
+@keyframes welcome-float {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-8deg);
+  }
+  to {
+    transform: translate3d(0, -0.75rem, 0) rotate(8deg);
+  }
+}
+
+@keyframes welcome-nudge {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, 0.3rem);
+  }
 }
 
 .manager-hero {
@@ -228,7 +330,11 @@
 
 .manager-hero::before {
   background-image:
-    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 90%, transparent), color-mix(in oklab, var(--foreground) 46%, transparent)),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--foreground) 90%, transparent),
+      color-mix(in oklab, var(--foreground) 46%, transparent)
+    ),
     url("/our-little-one-cinematic.jpg");
   background-position: 65% 48%;
 }
@@ -249,8 +355,87 @@
 .memory-film-section {
   overflow: hidden;
   background-color: var(--foreground);
-  background-image: linear-gradient(145deg, color-mix(in oklab, var(--primary-foreground) 4%, transparent), transparent 58%);
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--primary-foreground) 4%, transparent),
+    transparent 58%
+  );
   color: var(--primary-foreground);
+}
+
+.inviting-section {
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in oklab, var(--accent) 35%, transparent),
+      transparent 65%
+    ),
+    var(--background);
+}
+
+.guess-section {
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--secondary) 52%, var(--background)),
+    var(--background) 72%
+  );
+}
+
+.invitation-form-card,
+.location-card {
+  border: 1px solid color-mix(in oklab, var(--primary) 22%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--card) 94%, var(--accent));
+  box-shadow: 0 1rem 3rem color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+.invitation-form-card {
+  position: relative;
+}
+
+.reveal-section {
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in oklab, var(--primary) 22%, transparent),
+      transparent 62%
+    ),
+    var(--foreground);
+  color: var(--primary-foreground);
+}
+
+.reveal-name-card {
+  border: 1px solid color-mix(in oklab, var(--primary-foreground) 28%, transparent);
+  background: color-mix(in oklab, var(--primary-foreground) 6%, transparent);
+  box-shadow: 0 1.5rem 4rem color-mix(in oklab, var(--foreground) 24%, transparent);
+}
+
+.location-map-frame {
+  aspect-ratio: 16 / 8;
+  min-height: 16rem;
+  background: var(--muted);
+}
+
+.location-map-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.wishes-section {
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in oklab, var(--accent) 30%, transparent),
+      transparent 66%
+    ),
+    var(--background);
+}
+
+.wishes-empty-state {
+  border-top: 1px solid color-mix(in oklab, var(--primary) 20%, var(--border));
 }
 
 .film-reel-frame {
@@ -276,7 +461,9 @@
 .memory-photo-card {
   box-shadow: 0 0.75rem 1.75rem color-mix(in oklab, var(--foreground) 10%, transparent);
   transform: translateY(0);
-  transition: box-shadow 500ms ease, transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    box-shadow 500ms ease,
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .memory-photo-card:hover {
@@ -285,7 +472,11 @@
 }
 
 .memory-photo-overlay {
-  background-image: linear-gradient(180deg, transparent 28%, color-mix(in oklab, var(--foreground) 80%, transparent));
+  background-image: linear-gradient(
+    180deg,
+    transparent 28%,
+    color-mix(in oklab, var(--foreground) 80%, transparent)
+  );
 }
 
 .manager-media-preview {
@@ -303,7 +494,9 @@
 .motion-ready [data-reveal] {
   opacity: 0;
   transform: translateY(1.5rem);
-  transition: opacity 850ms cubic-bezier(0.22, 1, 0.36, 1), transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 850ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .motion-ready [data-reveal].is-visible {
@@ -311,11 +504,21 @@
   transform: translateY(0);
 }
 
-.memory-photo-grid [data-reveal]:nth-child(2) { transition-delay: 80ms; }
-.memory-photo-grid [data-reveal]:nth-child(3) { transition-delay: 140ms; }
-.memory-photo-grid [data-reveal]:nth-child(4) { transition-delay: 200ms; }
-.memory-photo-grid [data-reveal]:nth-child(5) { transition-delay: 260ms; }
-.memory-photo-grid [data-reveal]:nth-child(6) { transition-delay: 320ms; }
+.memory-photo-grid [data-reveal]:nth-child(2) {
+  transition-delay: 80ms;
+}
+.memory-photo-grid [data-reveal]:nth-child(3) {
+  transition-delay: 140ms;
+}
+.memory-photo-grid [data-reveal]:nth-child(4) {
+  transition-delay: 200ms;
+}
+.memory-photo-grid [data-reveal]:nth-child(5) {
+  transition-delay: 260ms;
+}
+.memory-photo-grid [data-reveal]:nth-child(6) {
+  transition-delay: 320ms;
+}
 
 .animate-cinema-title {
   animation: cinema-title 1150ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both;
@@ -326,13 +529,25 @@
 }
 
 @keyframes hero-drift {
-  from { transform: scale(1.03) translate3d(0, 0, 0); }
-  to { transform: scale(1.1) translate3d(-0.6%, 0.6%, 0); }
+  from {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.1) translate3d(-0.6%, 0.6%, 0);
+  }
 }
 
 @keyframes cinema-title {
-  from { opacity: 0; filter: blur(5px); transform: translateY(1rem); }
-  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -347,5 +562,32 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .welcome-float {
+    opacity: 0.65;
+  }
+
+  .welcome-heart-one {
+    left: 3%;
+  }
+
+  .welcome-heart-two {
+    right: 3%;
+  }
+
+  .welcome-sparkle-one {
+    right: 4%;
+  }
+
+  .welcome-sparkle-two {
+    left: 4%;
+  }
+
+  .location-map-frame {
+    aspect-ratio: 4 / 3;
+    min-height: 15rem;
   }
 }
